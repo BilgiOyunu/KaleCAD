@@ -17,13 +17,63 @@
         );
         if (!response.ok) throw new Error('Platform ana sayfası yüklenemedi (' + response.status + ').');
 
-        let html = await response.text();
-        const entryScript = '<script src="./conquest-entry.js?v=6"></scr' + 'ipt>';
-        html = html.replace(/<\/body>/i, entryScript + '</body>');
+        const html = await response.text();
+
+        function mountConquestEntry() {
+          if (document.getElementById('kaConquestEntry')) return true;
+          const settings = document.querySelector('.settings');
+          if (!settings) return false;
+
+          const button = document.createElement('button');
+          button.id = 'kaConquestEntry';
+          button.type = 'button';
+          button.className = 'primary';
+          button.textContent = 'Fetih Oyununa Giriş';
+          button.style.cssText = 'position:static!important;float:none!important;width:100%!important;max-width:none!important;min-height:52px!important;margin:14px 0 18px!important;padding:12px 18px!important;border-radius:14px!important;font-size:15px!important;font-weight:900!important;display:block!important;z-index:auto!important';
+
+          button.addEventListener('click', function () {
+            const launch = document.getElementById('launchBtn');
+            if (launch) launch.click();
+
+            setTimeout(function () {
+              const map = document.getElementById('kalecadHistoricMap')
+                || document.getElementById('conquestMap')
+                || document.querySelector('[id*="conquest" i]');
+              if (map) map.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              else {
+                const start = document.getElementById('start');
+                if (start && !start.disabled) start.click();
+              }
+            }, 700);
+          });
+
+          settings.insertAdjacentElement('afterend', button);
+          return true;
+        }
 
         document.open();
         document.write(html);
         document.close();
+
+        const observer = new MutationObserver(function () {
+          if (mountConquestEntry()) {
+            // Keep observing briefly; the old platform moves DOM elements after loading.
+            setTimeout(function () {
+              const button = document.getElementById('kaConquestEntry');
+              const settings = document.querySelector('.settings');
+              if (button && settings && button.previousElementSibling !== settings) {
+                settings.insertAdjacentElement('afterend', button);
+              }
+            }, 100);
+          }
+        });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+
+        let attempts = 0;
+        const timer = setInterval(function () {
+          attempts++;
+          if (mountConquestEntry() || attempts > 100) clearInterval(timer);
+        }, 100);
       } catch (error) {
         document.body.innerHTML = '<main style="font-family:Arial,sans-serif;padding:2rem;text-align:center;color:#102844"><h1>KALECAD yüklenemedi</h1><p>' + error.message + '</p><button onclick="location.reload()">Tekrar dene</button></main>';
       }
