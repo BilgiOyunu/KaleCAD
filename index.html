@@ -3,26 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#07163c">
-  <meta name="description" content="KALECAD — CAD bilgi yarışması">
-  <title>KALECAD | CAD Bilgi Yarışması</title>
+  <meta name="theme-color" content="#102844">
+  <meta name="description" content="KALECAD - Mimarlık, iç mimarlık ve inşaat teknolojileri eğitim platformu">
+  <title>KALECAD | Eğitim Platformu</title>
 </head>
 <body>
-  <p style="font-family:sans-serif;text-align:center;padding:2rem">KALECAD yükleniyor…</p>
+  <p style="font-family:Arial,sans-serif;text-align:center;padding:2rem;color:#102844">KALECAD yükleniyor...</p>
   <script>
     (async function () {
       try {
-        const response = await fetch('https://raw.githubusercontent.com/BilgiOyunu/KaleCAD/b08c22967c5b11f1f42aaca3b696873ef831d304/index.html', { cache: 'no-store' });
-        if (!response.ok) throw new Error('Oyun dosyası yüklenemedi (' + response.status + ').');
-        let gameHtml = await response.text();
-        const additions = '<script src="./campus-selection.js?v=9f4d0c1"></scr' + 'ipt><script src="./question-bank.js?v=6d387af"></scr' + 'ipt><script src="./conquest-map.js?v=a99b2f0"></scr' + 'ipt><script src="./conquest-entry.js?v=3"></scr' + 'ipt>';
-        if (!/<\/body>/i.test(gameHtml)) throw new Error('Oyun HTML dosyasında body kapanışı bulunamadı.');
-        gameHtml = gameHtml.replace(/<\/body>/i, additions + '</body>');
+        // Restore the last complete platform homepage, including the workshop,
+        // news center, and platform-entry flow.
+        const response = await fetch('https://raw.githubusercontent.com/BilgiOyunu/KaleCAD/2890081cb8a21bef1764ebb6a6473437d05a82e3/index.html', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Önceki platform ana sayfası yüklenemedi (' + response.status + ').');
+        let html = await response.text();
+        html = html
+          .replaceAll('./campus-selection.js?v=20261120b', './campus-selection.js?v=9f4d0c1')
+          .replaceAll('./conquest-map.js?v=20261120b', './conquest-map.js?v=a99b2f0');
         document.open();
-        document.write(gameHtml);
+        document.write(html);
         document.close();
       } catch (error) {
-        document.body.innerHTML = '<main style="font-family:sans-serif;padding:2rem;text-align:center"><h1>KALECAD yüklenemedi</h1><p>' + error.message + '</p><button onclick="location.reload()">Tekrar dene</button></main>';
+        document.body.innerHTML = '<main style="font-family:Arial,sans-serif;padding:2rem;text-align:center"><h1>KALECAD yüklenemedi</h1><p>' + error.message + '</p><button onclick="location.reload()">Tekrar dene</button></main>';
       }
     })();
   </script>
