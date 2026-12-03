@@ -11,40 +11,46 @@
   <script>
     (async function () {
       try {
-        const url = 'https://raw.githubusercontent.com/BilgiOyunu/KaleCAD/2890081cb8a21bef1764ebb6a6473437d05a82e3/index.html';
-        const response = await fetch(url, { cache: 'no-store' });
-        if (!response.ok) throw new Error('Eski platform yüklenemedi (' + response.status + ')');
+        const response = await fetch(
+          'https://raw.githubusercontent.com/BilgiOyunu/KaleCAD/2890081cb8a21bef1764ebb6a6473437d05a82e3/index.html',
+          { cache: 'no-store' }
+        );
+        if (!response.ok) throw new Error('Platform ana sayfası yüklenemedi (' + response.status + ').');
+
         const html = await response.text();
         document.open();
         document.write(html);
         document.close();
 
-        setTimeout(function () {
-          const settings = document.querySelector('.settings');
-          if (!settings || document.getElementById('kaConquestEntry')) return;
+        const timer = setInterval(function () {
+          const campus = document.getElementById('campusPicker');
+          const game = document.getElementById('kaleGamesBtn');
+          if (!campus || !game) return;
 
-          const button = document.createElement('button');
-          button.id = 'kaConquestEntry';
-          button.type = 'button';
-          button.className = 'primary';
-          button.textContent = 'Fetih Oyununa Giriş';
-          button.style.cssText = 'position:static!important;float:none!important;width:100%!important;max-width:none!important;min-height:52px!important;margin:14px 0 18px!important;padding:12px 18px!important;border-radius:14px!important;font-size:15px!important;font-weight:900!important;display:block!important;z-index:auto!important';
+          clearInterval(timer);
 
-          button.addEventListener('click', function () {
-            const launch = document.getElementById('launchBtn');
-            if (launch) launch.click();
+          game.textContent = 'Fetih Oyununa Giriş';
+          game.style.cssText = 'position:relative!important;right:auto!important;bottom:auto!important;left:auto!important;top:auto!important;width:100%!important;max-width:none!important;height:52px!important;margin:14px 0 18px!important;z-index:auto!important';
+
+          campus.insertAdjacentElement('afterend', game);
+
+          game.onclick = function () {
+            const quizCard = document.getElementById('kale-cad-card');
+            if (quizCard) quizCard.click();
 
             setTimeout(function () {
-              const map = document.getElementById('kalecadHistoricMap')
-                || document.getElementById('conquestMap');
-              if (map) map.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }, 900);
-          });
+              const quizTab = document.querySelector('#kcv2 [data-tab="quiz"]');
+              if (quizTab) quizTab.click();
 
-          settings.insertAdjacentElement('afterend', button);
-        }, 1500);
+              const quizPanel = document.getElementById('kcv2');
+              if (quizPanel) quizPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 180);
+          };
+        }, 100);
+
+        setTimeout(function () { clearInterval(timer); }, 20000);
       } catch (error) {
-        document.body.innerHTML = '<main style="font-family:Arial,sans-serif;padding:2rem;text-align:center;color:#102844"><h1>KALECAD yüklenemedi</h1><p>' + error.message + '</p><button style="padding:12px 22px;border:0;border-radius:10px;background:#102844;color:white" onclick="location.reload()">Tekrar dene</button></main>';
+        document.body.innerHTML = '<main style="font-family:Arial,sans-serif;padding:2rem;text-align:center;color:#102844"><h1>KALECAD yüklenemedi</h1><p>' + error.message + '</p><button onclick="location.reload()">Tekrar dene</button></main>';
       }
     })();
   </script>
