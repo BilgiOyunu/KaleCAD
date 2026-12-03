@@ -2,322 +2,58 @@
 <!doctype html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#07152b">
-  <meta name="description" content="KALECAD — Mimarlık, iç mimarlık ve inşaat teknolojileri eğitim platformu">
-  <meta name="author" content="KALECAD">
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <title>KALECAD | Mimarlık ve Tasarım Eğitim Platformu</title>
-
-  <style>
-    html,body {
-      margin:0;
-      min-height:100%;
-      background:#07152b;
-      color:#f4f8ff;
-      font-family:Arial,sans-serif;
-    }
-
-    body {
-      min-height:100vh;
-      background:
-        radial-gradient(ellipse at 50% 0%,#15385c 0%,transparent 48%),
-        linear-gradient(180deg,#081a35,#07152b 65%,#050e1e);
-    }
-
-    #kalecad-loader {
-      min-height:100vh;
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      justify-content:center;
-      gap:15px;
-      text-align:center;
-      padding:24px;
-      box-sizing:border-box;
-    }
-
-    #kalecad-loader strong {
-      font-size:28px;
-      letter-spacing:5px;
-    }
-
-    #kalecad-loader span {
-      color:#9db8d4;
-      font-size:13px;
-    }
-
-    #kalecad-loader .line {
-      width:min(260px,75vw);
-      height:4px;
-      background:#183654;
-      border-radius:20px;
-      overflow:hidden;
-    }
-
-    #kalecad-loader .line i {
-      display:block;
-      height:100%;
-      width:35%;
-      background:linear-gradient(90deg,#57c9f5,#e9b65c);
-      border-radius:20px;
-      animation:kc-loading 1.2s ease-in-out infinite alternate;
-    }
-
-    @keyframes kc-loading {
-      from {transform:translateX(0)}
-      to {transform:translateX(185%)}
-    }
-
-    #kalecad-error {
-      display:none;
-      max-width:520px;
-      margin:30px auto;
-      padding:24px;
-      border:1px solid #754c4c;
-      border-radius:18px;
-      background:#251c2a;
-      color:#fff;
-      line-height:1.6;
-      box-sizing:border-box;
-    }
-
-    #kalecad-error button {
-      border:0;
-      border-radius:12px;
-      padding:13px 20px;
-      background:#e8ad55;
-      color:#10243b;
-      font-weight:900;
-      cursor:pointer;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07152b">
+<meta name="description" content="KALECAD — Mimarlık, iç mimarlık ve inşaat teknolojileri eğitim platformu">
+<title>KALECAD | Mimarlık ve Tasarım Eğitim Platformu</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<style>
+html,body{margin:0;min-height:100%;background:#07152b;color:#f4f8ff;font-family:Arial,sans-serif}
+#kc-loader{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;box-sizing:border-box}
+#kc-loader strong{font-size:28px;letter-spacing:5px}
+#kc-loader span{font-size:13px;color:#a9c9e5}
+#kc-loader i{display:block;width:230px;max-width:70vw;height:4px;border-radius:9px;background:linear-gradient(90deg,#58caff,#e9b65c)}
+#kc-error{display:none;max-width:520px;margin:30px auto;padding:24px;border:1px solid #754c4c;border-radius:16px;background:#251c2a;color:white;line-height:1.6}
+#kc-error button{padding:12px 20px;border:0;border-radius:10px;background:#e9b65c;color:#10243b;font-weight:900}
+</style>
 </head>
-
 <body>
-  <main id="kalecad-loader">
-    <strong>KALECAD</strong>
-    <span>Mimarlık ve Tasarım Eğitim Platformu hazırlanıyor...</span>
-    <div class="line"><i></i></div>
-  </main>
+<main id="kc-loader"><strong>KALECAD</strong><span>Platform hazırlanıyor...</span><i></i></main>
+<main id="kc-error"><h2>Platform yüklenemedi</h2><p id="kc-error-text"></p><button onclick="location.reload()">Yeniden dene</button></main>
+<script>
+(async function(){
+'use strict';
+try{
+const response=await fetch('https://raw.githubusercontent.com/BilgiOyunu/KaleCAD/2890081cb8a21bef1764ebb6a6473437d05a82e3/index.html',{cache:'no-store'});
+if(!response.ok)throw new Error('Platform dosyası alınamadı. HTTP '+response.status);
+let html=await response.text();
 
-  <main id="kalecad-error">
-    <h2>Platform yüklenemedi</h2>
-    <p id="kalecad-error-text">Bağlantı kontrol ediliyor.</p>
-    <button type="button" onclick="location.reload()">Yeniden dene</button>
-  </main>
+const buttonAnchor="/* OYUN BUTONU AYARLARIN ALTINDA */\ngame.textContent='CAD Oyununa Giriş Yap';\nsettings.insertAdjacentElement('afterend',game);";
 
-  <script>
-  (async function () {
-    'use strict';
+const cssAnchor="#campusPicker .campus-title .setting-title{font-size:clamp(21px,5vw,28px)!important;font-weight:1000!important;letter-spacing:1px!important}";
 
-    const BASE_URL =
-      'https://raw.githubusercontent.com/BilgiOyunu/KaleCAD/2890081cb8a21bef1764ebb6a6473437d05a82e3/index.html';
+const buttonCode="/* FETİH YARIŞMASI — 10 soruluk ana oyun motoru */\nlet fetih=document.getElementById('fetihStartBtn');\nif(!fetih){\nfetih=document.createElement('button');\nfetih.id='fetihStartBtn';\nfetih.type='button';\nfetih.textContent='FETİH YARIŞMASINI BAŞLAT';\nfetih.setAttribute('aria-label','Fetih yarışmasını başlat');\nfetih.addEventListener('click',function(){\nconst home=localStorage.getItem('kalecad_home_campus');\nconst target=localStorage.getItem('kalecad_campus');\nif(!home){\nalert('Önce okulunun şehrini seçmelisin.');\ndocument.getElementById('campusPicker')?.scrollIntoView({behavior:'smooth',block:'center'});\nreturn;\n}\nif(!target||target===home){\nalert('Önce fethetmek istediğin kaleyi seçmelisin.');\ndocument.getElementById('kalecadHistoricMap')?.scrollIntoView({behavior:'smooth',block:'center'});\nreturn;\n}\nconst startButton=document.getElementById('start');\nif(!startButton||startButton.disabled){\nalert('Fetih yarışması için okulunun şehrini seçmelisin.');\nreturn;\n}\nstartButton.click();\nsetTimeout(function(){\ndocument.getElementById('quiz')?.scrollIntoView({behavior:'smooth',block:'start'});\n},250);\n});\n}\nsettings.insertAdjacentElement('afterend',fetih);\n\n/* OYUN MERKEZİ, FETİH DÜĞMESİNİN ALTINDA */\ngame.textContent='OYUN MERKEZİ';\nfetih.insertAdjacentElement('afterend',game);";
 
-    const BUILD_VERSION = '20261203a';
+if(!html.includes(buttonAnchor))throw new Error('Fetih alanı ana dosyada bulunamadı.');
+if(!html.includes(cssAnchor))throw new Error('Tasarım alanı ana dosyada bulunamadı.');
 
-    function showError(message) {
-      document.getElementById('kalecad-loader').style.display = 'none';
-      document.getElementById('kalecad-error').style.display = 'block';
-      document.getElementById('kalecad-error-text').textContent = message;
-    }
+html=html.replaceAll('20261120b','20261203d');
+html=html.replace(buttonAnchor,buttonCode);
 
-    try {
-      const response = await fetch(BASE_URL, {
-        cache:'no-store'
-      });
+html=html.replace(cssAnchor,cssAnchor+"\n#fetihStartBtn{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:58px!important;margin:16px 0!important;padding:15px 18px!important;box-sizing:border-box!important;border:1px solid #ffe0a0!important;border-radius:16px!important;background:linear-gradient(115deg,#f4c36c,#d88b35)!important;color:#10243b!important;font-size:15px!important;font-weight:950!important;letter-spacing:.04em!important;box-shadow:0 9px 24px #0005!important;cursor:pointer!important;touch-action:manipulation!important}\n#fetihStartBtn:active{transform:scale(.985)!important}");
 
-      if (!response.ok) {
-        throw new Error('Ana platform dosyası alınamadı. HTTP ' + response.status);
-      }
+document.open();
+document.write(html);
+document.close();
 
-      let html = await response.text();
-
-      /*
-       * MODÜL ÖNBELLEK YENİLEME
-       * Eski sabit sürüm parametrelerini yeni sürümle değiştir.
-       */
-      html = html.replaceAll('20261120b', BUILD_VERSION);
-
-      /*
-       * ANA PLATFORMU YÜKLE
-       * Önceki sürümün oyun motoru ve bütün modülleri korunur.
-       */
-      document.open();
-      document.write(html);
-      document.close();
-
-      /*
-       * PREMIUM FETİH DÜĞMESİ
-       */
-      const style = document.createElement('style');
-
-      style.id = 'kalecad-fetih-button-style';
-
-      style.textContent = `
-        #fetihStartBtn {
-          display:flex!important;
-          align-items:center!important;
-          justify-content:center!important;
-          visibility:visible!important;
-          opacity:1!important;
-          pointer-events:auto!important;
-          position:relative!important;
-          z-index:100!important;
-          width:100%!important;
-          max-width:100%!important;
-          min-height:60px!important;
-          box-sizing:border-box!important;
-          margin:18px 0 16px!important;
-          padding:15px 18px!important;
-          border:1px solid #ffe0a0!important;
-          border-radius:17px!important;
-          background:linear-gradient(115deg,#f4c36c,#d88b35)!important;
-          color:#10243b!important;
-          font-family:Arial,sans-serif!important;
-          font-size:16px!important;
-          font-weight:950!important;
-          letter-spacing:.045em!important;
-          text-align:center!important;
-          white-space:normal!important;
-          cursor:pointer!important;
-          box-shadow:0 10px 28px #0005, inset 0 1px #ffffff80!important;
-          transition:transform .18s,filter .18s!important;
-        }
-
-        #fetihStartBtn:active {
-          transform:scale(.985)!important;
-          filter:brightness(1.08)!important;
-        }
-
-        #fetihStartBtn:focus-visible {
-          outline:3px solid #72d8ff!important;
-          outline-offset:4px!important;
-        }
-
-        @media(max-width:760px) {
-          #fetihStartBtn {
-            min-height:58px!important;
-            font-size:15px!important;
-            border-radius:15px!important;
-          }
-        }
-      `;
-
-      document.head.appendChild(style);
-
-      /*
-       * DÜĞME KURULUMU
-       * Atölye ve haber modüllerinin yüklenmesini beklemez.
-       */
-      let installed = false;
-
-      function installButton() {
-        if (installed) return true;
-
-        const settings = document.querySelector('.settings');
-        const start = document.getElementById('start');
-
-        if (!settings || !start) return false;
-
-        document.getElementById('fetihStartBtn')?.remove();
-
-        const button = document.createElement('button');
-
-        button.id = 'fetihStartBtn';
-        button.type = 'button';
-        button.textContent = 'FETİH YARIŞMASINI BAŞLAT';
-        button.setAttribute('aria-label','Fetih yarışmasını başlat');
-
-        settings.insertAdjacentElement('afterend',button);
-
-        button.addEventListener('click',function () {
-          const home = localStorage.getItem('kalecad_home_campus');
-          const target = localStorage.getItem('kalecad_campus');
-
-          if (!home) {
-            alert('Önce okulunun bulunduğu şehri seçmelisin.');
-            document.getElementById('campusPicker')
-              ?.scrollIntoView({behavior:'smooth',block:'center'});
-            return;
-          }
-
-          if (!target || target === home) {
-            alert('Önce fethetmek istediğin kaleyi seçmelisin.');
-            document.getElementById('kalecadHistoricMap')
-              ?.scrollIntoView({behavior:'smooth',block:'center'});
-            return;
-          }
-
-          const originalStart = document.getElementById('start');
-
-          if (!originalStart || originalStart.disabled) {
-            alert('Oyuna başlamak için okulunun şehrini seçmelisin.');
-            return;
-          }
-
-          /*
-           * Fetih turunda bütün soru kategorileri kullanılır.
-           */
-          const allCategory = document.querySelector('[data-cat="all"]');
-          const allDifficulty = document.querySelector('[data-diff="all"]');
-
-          if (allCategory && !allCategory.classList.contains('selected')) {
-            allCategory.click();
-          }
-
-          if (allDifficulty && !allDifficulty.classList.contains('selected')) {
-            allDifficulty.click();
-          }
-
-          /*
-           * Ana oyunun mevcut 10 soruluk motorunu kullan.
-           */
-          originalStart.click();
-
-          setTimeout(function () {
-            document.getElementById('quiz')
-              ?.scrollIntoView({behavior:'smooth',block:'start'});
-          },350);
-        });
-
-        installed = true;
-        return true;
-      }
-
-      /*
-       * DOM geç oluşsa bile düğmeyi yakala.
-       */
-      if (!installButton()) {
-        const observer = new MutationObserver(function () {
-          if (installButton()) {
-            observer.disconnect();
-          }
-        });
-
-        observer.observe(document.documentElement,{
-          childList:true,
-          subtree:true
-        });
-
-        let attempts = 0;
-
-        const timer = setInterval(function () {
-          attempts++;
-
-          if (installButton() || attempts >= 300) {
-            clearInterval(timer);
-            observer.disconnect();
-          }
-        },100);
-      }
-
-    } catch (error) {
-      console.error('KALECAD yükleme hatası:',error);
-      showError(error.message || 'Bilinmeyen bir yükleme hatası oluştu.');
-    }
-  })();
-  </script>
+}catch(error){
+console.error('KALECAD:',error);
+document.getElementById('kc-loader').style.display='none';
+document.getElementById('kc-error').style.display='block';
+document.getElementById('kc-error-text').textContent=error.message||'Bilinmeyen yükleme hatası.';
+}
+})();
+</script>
 </body>
 </html>
