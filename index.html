@@ -17,51 +17,13 @@
         );
         if (!response.ok) throw new Error('Platform ana sayfası yüklenemedi (' + response.status + ').');
 
-        const html = await response.text();
+        let html = await response.text();
+        const entryScript = '<script src="./conquest-entry.js?v=5"></scr' + 'ipt>';
+        html = html.replace(/<\/body>/i, entryScript + '</body>');
+
         document.open();
         document.write(html);
         document.close();
-
-        function mountConquestButton() {
-          if (document.getElementById('kaConquestEntry')) return;
-
-          const button = document.createElement('button');
-          button.id = 'kaConquestEntry';
-          button.type = 'button';
-          button.textContent = 'Fetih Oyununa Giriş';
-          button.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:2147483000;width:auto;max-width:calc(100vw - 28px);min-height:52px;padding:12px 18px;border:1px solid #f7d27b;border-radius:14px;background:linear-gradient(120deg,#f0a12e,#d97821);box-shadow:0 8px 24px #0008;color:#102844;font-family:Arial,sans-serif;font-size:15px;font-weight:900;cursor:pointer;touch-action:manipulation';
-
-          button.addEventListener('click', function () {
-            const map = document.getElementById('kalecadHistoricMap')
-              || document.getElementById('conquestMap')
-              || document.querySelector('[id*="conquest" i]');
-
-            if (map) {
-              map.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              return;
-            }
-
-            const launch = document.getElementById('launchBtn');
-            if (launch) {
-              launch.click();
-              setTimeout(function () {
-                mountConquestButton();
-                const loadedMap = document.getElementById('kalecadHistoricMap')
-                  || document.getElementById('conquestMap');
-                if (loadedMap) loadedMap.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }, 600);
-            }
-          });
-
-          (document.body || document.documentElement).appendChild(button);
-        }
-
-        setTimeout(mountConquestButton, 300);
-
-        const observer = new MutationObserver(function () {
-          if (!document.getElementById('kaConquestEntry')) mountConquestButton();
-        });
-        observer.observe(document.documentElement, { childList: true, subtree: true });
       } catch (error) {
         document.body.innerHTML = '<main style="font-family:Arial,sans-serif;padding:2rem;text-align:center;color:#102844"><h1>KALECAD yüklenemedi</h1><p>' + error.message + '</p><button onclick="location.reload()">Tekrar dene</button></main>';
       }
