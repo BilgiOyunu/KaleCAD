@@ -1,40 +1,48 @@
 (() => {
   'use strict';
 
+  function findPlatformLaunch() {
+    return document.getElementById('launchBtn')
+      || Array.from(document.querySelectorAll('button')).find(button =>
+        /platforma\s*(gir|başla)|oyuna\s*(gir|başla)/i.test((button.textContent || '').trim())
+      );
+  }
+
+  async function waitFor(selector, timeout = 8000) {
+    const started = Date.now();
+    while (Date.now() - started < timeout) {
+      const element = document.querySelector(selector);
+      if (element) return element;
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    return null;
+  }
+
   function mount() {
-    if (document.getElementById('kaConquestEntry')) return true;
+    const settings = document.querySelector('.settings');
+    if (!settings || document.getElementById('kaConquestEntry')) return Boolean(settings);
 
     const button = document.createElement('button');
     button.id = 'kaConquestEntry';
     button.type = 'button';
+    button.className = 'primary';
     button.textContent = 'Fetih Oyununa Giriş';
-    button.style.cssText = 'position:fixed!important;right:14px!important;bottom:14px!important;left:auto!important;top:auto!important;z-index:2147483647!important;width:auto!important;max-width:calc(100vw - 28px)!important;min-height:52px!important;padding:12px 18px!important;margin:0!important;border:1px solid #f7d27b!important;border-radius:14px!important;background:linear-gradient(120deg,#f0a12e,#d97821)!important;box-shadow:0 8px 24px #0008!important;color:#102844!important;font-family:Arial,sans-serif!important;font-size:15px!important;font-weight:900!important;line-height:1.2!important;cursor:pointer!important;touch-action:manipulation!important;display:block!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important';
+    button.style.cssText = 'position:static!important;right:auto!important;bottom:auto!important;left:auto!important;top:auto!important;width:100%!important;min-height:52px!important;margin:14px 0 18px!important;padding:12px 18px!important;border-radius:14px!important;font-size:15px!important;font-weight:900!important;z-index:auto!important;display:block!important';
 
-    button.addEventListener('click', () => {
-      const map = document.getElementById('kalecadHistoricMap')
-        || document.getElementById('conquestMap')
-        || document.querySelector('[id*="conquest" i]');
+    button.addEventListener('click', async () => {
+      const launch = findPlatformLaunch();
+      if (launch) launch.click();
 
+      const map = await waitFor('#kalecadHistoricMap, #conquestMap, [id*="conquest" i]', 10000);
       if (map) {
         map.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
-
-      const launch = document.getElementById('launchBtn')
-        || document.querySelector('[id*="launch" i]');
-
-      if (launch) {
-        launch.click();
-        setTimeout(() => {
-          const loadedMap = document.getElementById('kalecadHistoricMap')
-            || document.getElementById('conquestMap')
-            || document.querySelector('[id*="conquest" i]');
-          if (loadedMap) loadedMap.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 700);
+      } else {
+        const start = document.getElementById('start');
+        if (start && !start.disabled) start.click();
       }
     });
 
-    document.body.appendChild(button);
+    settings.insertAdjacentElement('afterend', button);
     return true;
   }
 

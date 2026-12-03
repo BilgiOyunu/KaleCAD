@@ -18,7 +18,7 @@
         if (!response.ok) throw new Error('Platform ana sayfası yüklenemedi (' + response.status + ').');
 
         let html = await response.text();
-        const entryScript = '<script src="./conquest-entry.js?v=5"></scr' + 'ipt>';
+        const entryScript = '<script src="./conquest-entry.js?v=6"></scr' + 'ipt>';
         html = html.replace(/<\/body>/i, entryScript + '</body>');
 
         document.open();
