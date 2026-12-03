@@ -4,37 +4,241 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#102844">
-  <title>KALECAD | Eğitim Platformu</title>
+  <meta name="theme-color" content="#08172f">
+  <meta name="description" content="KALECAD — Mimarlık, iç mimarlık ve inşaat teknolojileri eğitim platformu">
+  <title>KALECAD | Mimarlık ve Tasarım Eğitim Platformu</title>
 </head>
 <body>
-  <p style="font-family:Arial,sans-serif;text-align:center;padding:2rem;color:#102844">
+  <p style="font-family:Arial,sans-serif;text-align:center;padding:2rem;color:#dcecff;background:#08172f">
     KALECAD yükleniyor...
   </p>
 
   <script>
   (async function () {
+    'use strict';
+
     try {
       const response = await fetch(
         'https://raw.githubusercontent.com/BilgiOyunu/KaleCAD/2890081cb8a21bef1764ebb6a6473437d05a82e3/index.html',
         { cache: 'no-store' }
       );
 
-      if (!response.ok) {
-        throw new Error('Platform yüklenemedi: ' + response.status);
-      }
+      if (!response.ok) throw new Error('Platform yüklenemedi: ' + response.status);
 
       const html = await response.text();
-
       document.open();
       document.write(html);
       document.close();
 
-      let attempts = 0;
+      /* PREMIUM ANA SAYFA TASARIMI */
+      const premiumStyle = document.createElement('style');
+      premiumStyle.id = 'kalecad-premium-home-v1';
+      premiumStyle.textContent = `
+        :root{
+          --kc-bg:#07152b;
+          --kc-panel:#0b203b;
+          --kc-panel-2:#102b49;
+          --kc-line:rgba(130,190,230,.24);
+          --kc-cyan:#72d8ff;
+          --kc-text:#f4f8ff;
+          --kc-muted:#b7c8dc;
+          --kc-gold:#e8ad55;
+        }
+        html{scroll-behavior:smooth;background:var(--kc-bg)}
+        body{
+          background:
+            radial-gradient(ellipse at 50% -10%,rgba(35,91,145,.42),transparent 46%),
+            linear-gradient(180deg,#081a35 0%,#07152b 60%,#061126 100%)!important;
+          color:var(--kc-text)!important;
+        }
+        .app{
+          width:min(100%,1120px)!important;
+          max-width:1120px!important;
+          min-height:100vh!important;
+          margin:0 auto!important;
+          border:1px solid rgba(130,190,230,.16)!important;
+          border-radius:26px!important;
+          background:linear-gradient(155deg,rgba(13,35,64,.98),rgba(6,20,42,.99))!important;
+          box-shadow:0 24px 80px rgba(0,0,0,.38)!important;
+          overflow:hidden!important;
+        }
+        .header{
+          position:sticky!important;top:0!important;z-index:80!important;
+          min-height:76px!important;padding:12px clamp(15px,3vw,30px)!important;
+          background:rgba(8,25,49,.94)!important;
+          border-bottom:1px solid var(--kc-line)!important;
+          backdrop-filter:blur(18px)!important;
+        }
+        .brand{gap:12px!important;color:#fff!important;letter-spacing:.13em!important}
+        .brand img{width:44px!important;height:44px!important;border-radius:12px!important;box-shadow:0 5px 18px #0005}
+        .sub{color:#a9c8e5!important;letter-spacing:.12em!important;line-height:1.35}
+        #soundToggle{
+          width:46px!important;height:46px!important;min-width:46px!important;
+          display:grid!important;place-items:center!important;border-radius:14px!important;
+          border:1px solid rgba(130,190,230,.3)!important;background:#142f50!important;
+          color:#e9f7ff!important;
+        }
+        .screen{padding:clamp(18px,3vw,34px)!important}
+        .hero{padding:22px 12px 26px!important;text-align:center!important}
+        .hero img{display:none!important}
+        .hero h1{
+          max-width:760px;margin:0 auto 12px!important;
+          color:#f6f9ff!important;font-size:clamp(29px,5vw,48px)!important;
+          line-height:1.12!important;letter-spacing:-.035em!important;font-weight:900!important;
+        }
+        .hero p{
+          max-width:610px;margin:0 auto!important;color:#b8cbe0!important;
+          font-size:clamp(15px,2vw,19px)!important;line-height:1.65!important;
+        }
+        #campusPicker{
+          width:100%!important;max-width:100%!important;margin:18px auto 20px!important;
+          padding:clamp(18px,3vw,30px)!important;border:1px solid rgba(112,190,235,.28)!important;
+          border-radius:24px!important;
+          background:linear-gradient(145deg,rgba(17,53,83,.88),rgba(8,28,53,.96))!important;
+          box-shadow:0 16px 42px rgba(0,0,0,.18)!important;
+        }
+        #campusPicker .setting-title{
+          color:#f5f9ff!important;font-size:clamp(22px,4vw,30px)!important;
+          font-weight:900!important;letter-spacing:.025em!important;
+        }
+        #campusPicker .option{
+          min-height:62px!important;border:1px solid rgba(137,192,226,.28)!important;
+          border-radius:15px!important;background:rgba(21,57,87,.76)!important;
+          color:#f4f8ff!important;font-size:16px!important;font-weight:800!important;
+          transition:border-color .18s,background .18s,transform .18s!important;
+        }
+        #campusPicker .option.selected{
+          border:1px solid #62d2ff!important;
+          background:linear-gradient(120deg,rgba(23,115,161,.88),rgba(20,79,125,.9))!important;
+          box-shadow:0 0 0 2px rgba(98,210,255,.12),0 8px 24px rgba(0,0,0,.18)!important;
+        }
+        #kalecadHistoricMap{
+          width:100%!important;max-width:100%!important;margin:18px auto 20px!important;
+          padding:clamp(18px,3vw,30px)!important;border:1px solid rgba(112,190,235,.28)!important;
+          border-radius:24px!important;
+          background:linear-gradient(150deg,rgba(13,47,77,.94),rgba(7,27,51,.98))!important;
+          box-shadow:0 16px 42px rgba(0,0,0,.18)!important;
+        }
+        #kalecadHistoricMap h2,#kalecadHistoricMap h3{
+          color:#f4f8ff!important;letter-spacing:.01em!important;
+        }
+        #kalecadHistoricMap button{border-radius:15px!important}
+        .settings{
+          display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+          gap:13px!important;margin:20px 0!important;
+        }
+        .setting-card{
+          min-width:0!important;padding:17px!important;border:1px solid var(--kc-line)!important;
+          border-radius:18px!important;
+          background:linear-gradient(150deg,rgba(20,47,78,.92),rgba(10,29,54,.96))!important;
+          box-shadow:0 10px 28px rgba(0,0,0,.13)!important;
+        }
+        .setting-title{color:#f3f8ff!important;font-size:16px!important}
+        .setting-caption{color:#a9bfd5!important}
+        .option{
+          border:1px solid rgba(137,192,226,.2)!important;
+          border-radius:13px!important;background:rgba(255,255,255,.045)!important;
+          color:#f1f6fc!important;
+        }
+        .option.selected{
+          border-color:#72d8ff!important;
+          background:linear-gradient(120deg,rgba(36,104,151,.56),rgba(30,64,111,.65))!important;
+          box-shadow:inset 3px 0 #72d8ff!important;
+        }
+        #fetihStartBtn{
+          min-height:58px!important;margin:18px 0 12px!important;
+          border:1px solid #f4c477!important;border-radius:16px!important;
+          background:linear-gradient(115deg,#efb34f,#d98b35)!important;
+          color:#10243b!important;font-size:16px!important;font-weight:950!important;
+          letter-spacing:.045em!important;box-shadow:0 10px 26px rgba(0,0,0,.22)!important;
+        }
+        #kaleGamesBtn{
+          min-height:56px!important;margin:12px auto 24px!important;
+          border:1px solid #f4c477!important;border-radius:16px!important;
+          background:linear-gradient(115deg,#efb34f,#d98b35)!important;
+          color:#10243b!important;font-size:15px!important;font-weight:900!important;
+          box-shadow:0 10px 26px rgba(0,0,0,.2)!important;
+        }
+        #ka-home-panel,#ka-news-panel{
+          border:1px solid rgba(112,190,235,.3)!important;border-radius:25px!important;
+          background:
+            radial-gradient(ellipse at 50% 100%,rgba(27,94,145,.35),transparent 55%),
+            linear-gradient(150deg,#0c2746,#081a34 72%,#07152b)!important;
+          box-shadow:0 18px 44px rgba(0,0,0,.2)!important;
+        }
+        #ka-home-panel{padding:clamp(20px,3vw,32px)!important;margin-top:28px!important}
+        #ka-home-panel .ka-overline,#ka-news-panel .news-overline{
+          color:#78d6ff!important;letter-spacing:.22em!important;
+        }
+        #ka-home-panel h2,#ka-news-panel h2{
+          color:#f5f9ff!important;letter-spacing:.015em!important;
+        }
+        #ka-home-panel .ka-intro,#ka-news-panel .news-subtitle{color:#b7cce0!important}
+        #ka-home-panel .ka-heading{
+          border:1px solid rgba(112,190,235,.35)!important;
+          border-radius:15px!important;background:rgba(18,57,88,.72)!important;
+        }
+        #ka-home-panel .ka-grid{gap:14px!important}
+        #ka-home-panel .ka-item{
+          min-height:142px!important;padding:18px 14px!important;
+          border:1px solid rgba(112,190,235,.27)!important;border-radius:18px!important;
+          background:linear-gradient(145deg,#123454,#0a203a)!important;
+          box-shadow:0 9px 22px rgba(0,0,0,.18)!important;
+        }
+        #ka-home-panel .ka-item:active{border-color:#72d8ff!important}
+        #ka-home-panel .ka-num{color:#72d8ff!important;font-size:12px!important}
+        #ka-home-panel .ka-name{font-size:15px!important;color:#f5f9ff!important}
+        #ka-home-panel .ka-desc{font-size:12px!important;color:#b5cbe0!important}
+        #ka-news-panel{padding:clamp(18px,3vw,30px)!important}
+        #ka-news-panel .news-item{
+          padding:16px!important;border:1px solid rgba(112,190,235,.24)!important;
+          border-radius:15px!important;background:linear-gradient(145deg,#123454,#0a203a)!important;
+        }
+        #ka-news-panel .news-date{color:#79d6ff!important}
+        #ka-news-panel .news-title{color:#f5f9ff!important;font-size:14px!important}
+        #ka-news-panel .news-description{color:#b7cce0!important}
+        #ka-news-panel .news-read{color:#79d6ff!important}
+        #ka-news-panel .news-refresh{
+          border:1px solid #72cfff!important;border-radius:13px!important;
+          background:#123c60!important;color:#f3f9ff!important;padding:13px 22px!important;
+        }
+        #kalecad-credit{color:#b7c8dc!important;opacity:.45!important;font-size:10px!important}
+        button{font-family:inherit}
+        button:focus-visible{outline:3px solid rgba(114,216,255,.8)!important;outline-offset:3px!important}
+        @media(max-width:760px){
+          body{padding:0!important}
+          .app{width:100%!important;max-width:none!important;border:0!important;border-radius:0!important}
+          .header{padding:10px 14px!important;min-height:68px!important}
+          .brand img{width:40px!important;height:40px!important}
+          .sub{font-size:9px!important;letter-spacing:.09em!important}
+          .screen{padding:14px 13px 24px!important}
+          .hero{padding:22px 8px 23px!important}
+          .hero h1{font-size:clamp(27px,7vw,36px)!important}
+          .hero p{font-size:15px!important}
+          #campusPicker,#kalecadHistoricMap{padding:18px 14px!important;border-radius:21px!important}
+          .settings{grid-template-columns:1fr!important;gap:10px!important;margin:15px 0!important}
+          .setting-card{padding:14px!important;border-radius:16px!important}
+          #ka-home-panel .ka-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+          #ka-home-panel .ka-item{min-height:122px!important;padding:14px 9px!important}
+          #ka-home-panel .ka-name{font-size:13px!important}
+          #ka-home-panel .ka-desc{font-size:10px!important}
+          #ka-news-panel .news-item{padding:14px!important}
+        }
+        @media(max-width:380px){
+          .sub{max-width:210px!important;font-size:8px!important}
+          #ka-home-panel .ka-grid{grid-template-columns:1fr!important}
+          #ka-home-panel .ka-item{min-height:96px!important}
+        }
+        @media(prefers-reduced-motion:reduce){
+          html{scroll-behavior:auto}
+          *,*::before,*::after{transition:none!important;animation:none!important}
+        }
+      `;
+      document.head.appendChild(premiumStyle);
 
+      let attempts = 0;
       const timer = setInterval(function () {
         attempts++;
-
         const settings = document.querySelector('.settings');
         const workshop = document.getElementById('ka-home-panel');
         const start = document.getElementById('start');
@@ -45,38 +249,12 @@
         }
 
         clearInterval(timer);
-
-        // Önceden eklenmiş düğme varsa kaldır.
         document.getElementById('fetihStartBtn')?.remove();
 
-        // Yeni Fetih düğmesini oluştur.
         const button = document.createElement('button');
         button.id = 'fetihStartBtn';
         button.type = 'button';
-        button.textContent = 'FETİH OYUNUNA GİRİŞ YAP';
-
-        button.style.cssText = `
-          display:flex;
-          align-items:center;
-          justify-content:center;
-          width:100%;
-          min-height:56px;
-          margin:16px 0;
-          padding:14px;
-          border:2px solid #f7c36b;
-          border-radius:14px;
-          background:linear-gradient(120deg,#f0a12e,#d97821);
-          color:#102844;
-          font-size:16px;
-          font-weight:900;
-          letter-spacing:.4px;
-          cursor:pointer;
-          box-shadow:0 7px 20px #0004;
-          position:relative;
-          z-index:20;
-        `;
-
-        // Süre seçiminin hemen altına yerleştir.
+        button.textContent = 'FETİH YARIŞMASINI BAŞLAT';
         settings.insertAdjacentElement('afterend', button);
 
         button.addEventListener('click', function () {
@@ -85,45 +263,41 @@
 
           if (!home) {
             alert('Önce okulunun bulunduğu şehri seçmelisin.');
-            document.getElementById('campusPicker')
-              ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('campusPicker')?.scrollIntoView({behavior:'smooth',block:'center'});
             return;
           }
-
           if (!target || target === home) {
             alert('Önce fethetmek istediğin kaleyi seçmelisin.');
-            document.getElementById('kalecadHistoricMap')
-              ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('kalecadHistoricMap')?.scrollIntoView({behavior:'smooth',block:'center'});
             return;
           }
-
           if (start.disabled) {
             alert('Oyuna başlamak için şehir seçimlerini tamamlamalısın.');
             return;
           }
 
-          // 10 soruluk bilgi yarışmasını başlat.
           start.click();
-
           setTimeout(function () {
-            document.getElementById('quiz')
-              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('quiz')?.scrollIntoView({behavior:'smooth',block:'start'});
           }, 300);
+        });
+
+        /* Eski sabit soru sayısı metnini temizle; soru havuzuna dokunma. */
+        document.querySelectorAll('p,small,span,div').forEach(function (el) {
+          if (el.children.length === 0 && /390\s+yeni\s+soru\s+mevcut/i.test(el.textContent || '')) {
+            el.remove();
+          }
         });
 
       }, 200);
 
-      setTimeout(function () {
-        clearInterval(timer);
-      }, 40000);
+      setTimeout(function () { clearInterval(timer); }, 40000);
 
     } catch (error) {
       document.body.innerHTML =
         '<main style="font-family:Arial,sans-serif;padding:2rem;text-align:center;color:#102844">' +
-        '<h1>KALECAD yüklenemedi</h1>' +
-        '<p>' + error.message + '</p>' +
-        '<button onclick="location.reload()">Tekrar dene</button>' +
-        '</main>';
+        '<h1>KALECAD yüklenemedi</h1><p>' + error.message + '</p>' +
+        '<button onclick="location.reload()">Tekrar dene</button></main>';
     }
   })();
   </script>
