@@ -24,7 +24,8 @@
 
   function readState() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      return value && typeof value === "object" ? value : {};
     } catch (_) {
       return {};
     }
@@ -184,6 +185,7 @@
         }
       }
     `;
+
     document.head.appendChild(style);
   }
 
@@ -195,7 +197,7 @@
 
     return `
       <svg class="castle-art" viewBox="0 0 180 150"
-           xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <linearGradient id="wall-${key}" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="${color}"/>
@@ -208,9 +210,9 @@
         </defs>
 
         <g stroke="#d9f0ff" stroke-width="2.2"
-           stroke-linejoin="round" stroke-linecap="round">
+          stroke-linejoin="round" stroke-linecap="round">
           <path d="M17 125V83H29V65H53V83H65V70H115V83H127V65H151V83H163V125Z"
-                fill="url(#wall-${key})"/>
+            fill="url(#wall-${key})"/>
           <path d="M29 83V43H53V83Z" fill="url(#tower-${key})"/>
           <path d="M25 43L41 28L57 43Z" fill="${color}"/>
           <path d="M37 28V18H45V28" fill="none"/>
@@ -223,12 +225,12 @@
           <path d="M86 5V-2H94V5" fill="none"/>
           <path d="M90 -2V-10L107 -2L90 5Z" fill="#24c5ff"/>
           <path d="M39 57V67M143 57V67M79 43V55M101 43V55"
-                stroke="#092443" stroke-width="5"/>
+            stroke="#092443" stroke-width="5"/>
           <path d="M76 125V105Q90 82 104 105V125Z"
-                fill="#071a32" stroke="#b9e5ff"/>
+            fill="#071a32" stroke="#b9e5ff"/>
         </g>
         <path d="M10 129H170" stroke="${color}"
-              stroke-width="3" stroke-linecap="round"/>
+          stroke-width="3" stroke-linecap="round"/>
       </svg>
     `;
   }
@@ -237,19 +239,12 @@
     const city = cities[key];
     if (!city || key === homeKey()) return;
 
-    const button = [...document.querySelectorAll("[data-campus]")]
-      .find(el => el.dataset.campus === city.name);
-
-    if (button) {
-      button.click();
-    } else {
-      localStorage.setItem(TARGET_KEY, city.name);
-      window.dispatchEvent(new CustomEvent("kalecad:campus-selected", {
-        detail: { campus: city.name }
-      }));
-    }
-
     localStorage.setItem(TARGET_KEY, city.name);
+
+    window.dispatchEvent(new CustomEvent("kalecad:campus-selected", {
+      detail: { campus: city.name }
+    }));
+
     renderMap();
   }
 
@@ -263,15 +258,16 @@
 
     return `
       <div class="map-heading">Fethedilecek Kaleler</div>
+
       <p class="map-subtitle">
-        Ana Kampüsün Dışındaki Şehirleri Fethet!
+        Ana kampüsünün dışındaki şehirleri fethet!
       </p>
 
       <div class="home-base">
         <span>⌂</span>
-        <span>Okulumun Şehri: <strong>
-          ${home ? cities[home].name : "Henüz Seçilmedi"}
-        </strong></span>
+        <span>Okulumun Şehri:
+          <strong>${home ? cities[home].name : "Henüz Seçilmedi"}</strong>
+        </span>
       </div>
 
       <div class="castle-platform">
@@ -285,9 +281,7 @@
                 ${captured ? "captured" : ""}"
               data-castle="${key}">
               ${castleSVG(key, captured)}
-              <span class="castle-name">
-                ${city.name} Kalesi
-              </span>
+              <span class="castle-name">${city.name} Kalesi</span>
               <span class="castle-status">
                 ${captured ? "★ Fethedildi" :
                   isSelected ? "✓ Hedef Seçildi" : "Kaleyi Seç"}
@@ -298,10 +292,10 @@
       </div>
 
       <div id="kalecadMapStatus" aria-live="polite">
-        ${!home ? "Önce Okulunun Şehrini Seç." :
+        ${!home ? "Önce okulunun şehrini seç." :
           target && target !== home ?
-          "Fetih Hedefin: " + cities[target].name :
-          "Fethetmek İstediğin Kaleyi Seç."}
+          "Fetih hedefin: " + cities[target].name :
+          "Fethetmek istediğin kaleyi seç."}
       </div>
     `;
   }
@@ -339,25 +333,36 @@
 
   function finishConquest(correctCount) {
     const key = targetKey();
+    const home = homeKey();
 
-    if (!key || key === homeKey() || Number(correctCount) !== 10) {
+    if (!key || key === home || Number(correctCount) !== 10) {
       return false;
     }
 
     const state = readState();
-    state[key] = true;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-
     const city = cities[key];
-    const resultText = document.getElementById("resultText");
 
-    if (resultText && !resultText.textContent.includes("CADparatoru")) {
-      resultText.textContent +=
-        ` ${city.name} Kalesi Fethedildi! Sen ${city.name} Kalesi'nin CADparatoru Oldun!`;
+    if (!city) return false;
+
+    const alreadyCaptured = !!state[key];
+    state[key] = true;
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {
+      return false;
+    }
+
+    const resultText = document.getElementById("resultText");
+    const message = `${city.name} Kalesi Fethedildi! Sen ${city.name} Kalesi'nin CADparatoru Oldun!`;
+
+    if (resultText && !resultText.textContent.includes(message)) {
+      resultText.textContent += " " + message;
     }
 
     renderMap();
-    return true;
+
+    return !alreadyCaptured;
   }
 
   function watchResults() {
@@ -365,37 +370,49 @@
     const correct = document.getElementById("correctCount");
 
     if (!result || !correct || result.dataset.kalecadObserver) return;
+
     result.dataset.kalecadObserver = "true";
 
     const check = () => {
       if (!result.classList.contains("active")) return;
 
-      const match = correct.textContent.match(/(\d+)\s*\/\s*10/);
+      const match = correct.textContent.match(/(\d+)\s*\/\s*(\d+)/);
       if (!match) return;
 
-      const signature =
-        `${localStorage.getItem(TARGET_KEY)}:${match[0]}`;
+      const correctAnswers = Number(match[1]);
+      const totalQuestions = Number(match[2]);
+
+      if (totalQuestions !== 10 || correctAnswers !== 10) return;
+
+      const target = localStorage.getItem(TARGET_KEY);
+      if (!target) return;
+
+      const signature = `${target}:${correctAnswers}/${totalQuestions}`;
 
       if (result.dataset.kalecadLastRound === signature) return;
 
       result.dataset.kalecadLastRound = signature;
-      finishConquest(Number(match[1]));
+      finishConquest(correctAnswers);
     };
 
-    new MutationObserver(check).observe(result, {
+    const resultObserver = new MutationObserver(check);
+    resultObserver.observe(result, {
       attributes: true,
       attributeFilter: ["class"]
     });
 
-    new MutationObserver(check).observe(correct, {
+    const countObserver = new MutationObserver(check);
+    countObserver.observe(correct, {
       childList: true,
       characterData: true,
       subtree: true
     });
+
+    check();
   }
 
   function init() {
-    if (!renderMap()) return;
+    renderMap();
     watchResults();
   }
 
